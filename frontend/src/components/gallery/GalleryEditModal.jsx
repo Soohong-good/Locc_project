@@ -8,10 +8,11 @@ import {
   addImagesToGalleryGroup,
 } from '@/api/departments'
 import { resizeImageFiles, formatFileSize } from '@/utils/imageResize'
+import { showFallbackImage } from '@/utils/imageFallback'
 
 /**
  * 갤러리 제목·설명 수정 + 이미지 추가/개별 삭제 모달
- * 부서 갤러리(GalleryListPage)와 교회 갤러리(ChurchGalleryPage)가 공용으로 사용한다.
+ * 통합 갤러리(GalleryListPage)에서 사용한다 (교회·부서 공용).
  */
 const GalleryEditModal = ({ image, deptCode, onClose, onSaved }) => {
   const queryClient = useQueryClient()
@@ -136,7 +137,7 @@ const GalleryEditModal = ({ image, deptCode, onClose, onSaved }) => {
                       src={`/uploads/gallery/${img.thumbnailFilename || img.storedFilename}`}
                       alt={img.title}
                       className="w-full h-full object-cover"
-                      onError={(e) => { e.target.src = '/images/no-image.png' }}
+                      onError={showFallbackImage}
                     />
                     {groupImages.length > 1 && (
                       <button

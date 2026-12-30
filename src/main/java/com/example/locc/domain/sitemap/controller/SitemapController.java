@@ -88,7 +88,7 @@ public class SitemapController {
         addUrl(xml, "/notices", "0.8", null);
         addUrl(xml, "/praise-sheets", "0.6", null);
         addUrl(xml, "/praise/choir", "0.6", null);
-        addUrl(xml, "/department/gallery", "0.6", null);
+        addUrl(xml, "/gallery", "0.6", null);
         for (String code : DEPARTMENT_CODES) {
             addUrl(xml, "/department/" + code, "0.5", null);
         }
@@ -132,7 +132,7 @@ public class SitemapController {
         for (int page = 0; page < GALLERY_PAGES; page++) {
             Page<GalleryImageResponse> images = galleryImageQueryService.getImageListForBoardAll(null, page);
             for (GalleryImageResponse image : images.getContent()) {
-                addUrl(xml, "/department/gallery/" + image.id(), "0.4", image.createdAt());
+                addUrl(xml, "/gallery/" + image.id(), "0.4", image.createdAt());
             }
             if (images.isLast()) break;
         }

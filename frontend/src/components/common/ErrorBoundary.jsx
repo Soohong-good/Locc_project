@@ -1,5 +1,6 @@
 ﻿import { Component } from 'react'
 import { Link } from 'react-router-dom'
+import { sendErrorReport } from '@/utils/errorReport'
 
 /**
  * 페이지 레벨 에러 바운더리
@@ -40,17 +41,11 @@ class ErrorBoundary extends Component {
 
     console.error('[ErrorBoundary]', error, info)
     // 백엔드로 에러 리포트 전송 (실패해도 UI에 영향 없음)
-    fetch('/api/error-report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({
-        type: 'React ErrorBoundary',
-        message: error.message ?? '알 수 없는 에러',
-        stack: (error.stack ?? '') + '\n\nComponent Stack:\n' + (info.componentStack ?? ''),
-        url: window.location.href,
-      }),
-    }).catch(() => {})
+    sendErrorReport(
+      'React ErrorBoundary',
+      error.message ?? '알 수 없는 에러',
+      (error.stack ?? '') + '\n\nComponent Stack:\n' + (info.componentStack ?? ''),
+    )
   }
 
   render() {

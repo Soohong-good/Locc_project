@@ -9,6 +9,8 @@ import { getSundayMorningGroupedData, getWeekdayData, getTrainingMessageData } f
 import { getBulletins } from '@/api/bulletins'
 import { getRecentGallery } from '@/api/departments'
 import { getAdminApplications } from '@/api/applications'
+import { formatDateDot } from '@/utils/dateFormat'
+import { showFallbackImage } from '@/utils/imageFallback'
 
 // ── 유틸 ──────────────────────────────────────────────────────────────────
 
@@ -213,11 +215,7 @@ const ContentCard = ({ label, total, recent, to }) => (
 
 // ── 게시물 테이블 공통 컴포넌트 ──────────────────────────────────────────
 
-const formatDateShort = (dateStr) => {
-  if (!dateStr) return ''
-  const d = new Date(dateStr)
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
-}
+const formatDateShort = formatDateDot
 
 /** 테이블 행: tag(선택) + 제목 링크 + 날짜 */
 const PostTableRow = ({ tag, title, date, to }) => (
@@ -494,7 +492,7 @@ const GallerySubPanel = ({ onLoad }) => {
                 tag={item.departmentName}
                 title={item.title ?? '(제목 없음)'}
                 date={formatDateShort(item.createdAt)}
-                to={`/department/gallery/${item.id}`}
+                to={`/gallery/${item.id}`}
               />
             ))
       }
@@ -658,13 +656,13 @@ const RecentGalleryWidget = () => {
       ) : items.length === 0 ? <WidgetEmpty /> : (
         <div className="grid grid-cols-2 gap-2">
           {items.map((img) => (
-            <Link key={img.id} to={`/department/gallery/${img.id}`}
+            <Link key={img.id} to={`/gallery/${img.id}`}
               className="aspect-square rounded-lg overflow-hidden relative group bg-gray-100">
               <img
                 src={`/uploads/gallery/${img.thumbnailFilename || img.storedFilename}`}
                 alt={img.title ?? '갤러리 이미지'}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                onError={(e) => { e.currentTarget.src = '/images/no-image.png' }}
+                onError={showFallbackImage}
               />
             </Link>
           ))}

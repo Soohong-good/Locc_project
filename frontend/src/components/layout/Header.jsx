@@ -21,7 +21,6 @@ const NAV_MENUS = [
       { href: '/church/worship-guide', label: '예배 안내' },
       { href: '/church/staff',         label: '섬기는 분들' },
       { href: '/church/mission',       label: '선교' },
-      { href: '/church/gallery',       label: '갤러리' },
       { href: '/church/contact',       label: '오시는 길' },
     ],
   },
@@ -43,14 +42,12 @@ const NAV_MENUS = [
     children: [
       { href: '/notices',  label: '공지' },
       { href: '/bulletin', label: '주보' },
+      { href: '/gallery',  label: '갤러리' },
     ],
   },
   {
     label: '부서',
-    children: [
-      ...DEPARTMENTS.map((d) => ({ href: `/department/${d.code}`, label: d.label })),
-      { href: '/department/gallery', label: '갤러리' },
-    ],
+    children: DEPARTMENTS.map((d) => ({ href: `/department/${d.code}`, label: d.label })),
   },
   {
     label: '찬양',

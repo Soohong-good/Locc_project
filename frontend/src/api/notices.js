@@ -27,12 +27,6 @@ export const toggleNoticePin = async (id) => {
   return data
 }
 
-// 고정 공지사항 목록
-export const getPinnedNotices = async () => {
-  const { data } = await client.get('/api/notices/pinned')
-  return data.data
-}
-
 // 최신 공지사항 N건 (메인페이지용)
 export const getLatestNotices = async (size = 3) => {
   const { data } = await client.get('/api/notices', { params: { page: 0, size } })

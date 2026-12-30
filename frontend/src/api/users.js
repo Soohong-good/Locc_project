@@ -22,12 +22,6 @@ export const getPendingCount = async () => {
   return data.data
 }
 
-// 회원 상세
-export const getUserDetail = async (id) => {
-  const { data } = await client.get(`/api/admin/users/${id}`)
-  return data.data
-}
-
 // 승인
 export const approveUser = async (userId) => {
   const { data } = await client.post(`/api/admin/users/${userId}/approve`)
@@ -49,12 +43,6 @@ export const disableUser = async (userId) => {
 // 차단 해제
 export const enableUser = async (userId) => {
   const { data } = await client.post(`/api/admin/users/${userId}/enable`)
-  return data
-}
-
-// 삭제
-export const deleteUser = async (userId) => {
-  const { data } = await client.delete(`/api/admin/users/${userId}`)
   return data
 }
 

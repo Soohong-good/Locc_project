@@ -67,7 +67,6 @@ const API_GROUPS = [
     group: '갤러리',
     color: 'border-teal-400',
     checks: [
-      { label: '최근 갤러리',      url: '/api/galleries/recent' },
       { label: '초등부 목록',      url: '/api/departments/children/gallery?page=0&size=5' },
       { label: '초등부 그룹',      url: '/api/departments/children/gallery/groups' },
       { label: '초등부 타이틀',    url: '/api/departments/children/gallery/titles' },

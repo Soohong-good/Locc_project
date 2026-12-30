@@ -9,10 +9,9 @@ import {
 import { getLatestSermonByCategory, getWeekdayData } from '@/api/sermons'
 import { fetchNewYear } from '@/api/newYearApi'
 import { getLatestNotices } from '@/api/notices'
-import { getPublicRecentGallery } from '@/api/departments'
+import { getGalleryList } from '@/api/gallery'
 import { getChoirVideos } from '@/api/choir'
 import { MAIN_CHOIR_SLOT_ORDER } from '@/constants/choirs'
-import { CHURCH_GALLERY_CODE } from '@/constants/departments'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import PopupOverlay from '@/components/common/PopupOverlay'
@@ -20,6 +19,7 @@ import KakaoMap from '@/components/ui/KakaoMap'
 import useAuthStore from '@/stores/authStore'
 import { extractYouTubeId as extractVideoId } from '@/utils/youtube'
 import { formatDateDotSpaced as fmtDate } from '@/utils/dateFormat'
+import { showFallbackImage } from '@/utils/imageFallback'
 
 // ── 비디오 모달 ──────────────────────────────────────────────────
 const VideoModal = ({ videoId, onClose }) => {
@@ -506,7 +506,7 @@ const NoticeGallerySection = ({ notices, user, galleryImages }) => (
             <span className="text-sm uppercase tracking-[0.2em] font-semibold text-neutral-400 font-mono mb-4 block">Gallery</span>
             <h2 className="text-4xl font-bold tracking-tight break-keep">갤러리</h2>
           </div>
-          <Link to="/department/gallery" className="text-neutral-900 hover:text-neutral-400 transition-colors">
+          <Link to="/gallery" className="text-neutral-900 hover:text-neutral-400 transition-colors">
             <Plus size={28} />
           </Link>
         </div>
@@ -515,14 +515,14 @@ const NoticeGallerySection = ({ notices, user, galleryImages }) => (
             {galleryImages.slice(0, 4).map((img) => (
               <Link
                 key={img.id}
-                to={`${img.departmentCode === CHURCH_GALLERY_CODE ? '/church' : '/department'}/gallery/${img.id}`}
+                to={`/gallery/${img.id}`}
                 className="aspect-square bg-neutral-100 overflow-hidden relative group block"
               >
                 <img
                   src={`/uploads/gallery/${img.thumbnailFilename || img.storedFilename}`}
                   alt={img.title}
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-700"
-                  onError={(e) => { e.target.src = '/images/no-image.png' }}
+                  onError={showFallbackImage}
                 />
               </Link>
             ))}
@@ -663,9 +663,10 @@ export default function MainPage() {
   })
   const notices = noticesData?.content ?? []
 
+  // 갤러리 목록 첫 페이지와 같은 쿼리를 공유 — 게시물(업로드 그룹)당 대표 1장, 갤러리 페이지 이동 시 캐시 재사용
   const { data: galleryData } = useQuery({
-    queryKey: ['gallery', 'public', 'recent'],
-    queryFn: () => getPublicRecentGallery({ size: 4 }),
+    queryKey: ['galleries', null, 0],
+    queryFn: () => getGalleryList({ page: 0 }),
     staleTime: 5 * 60 * 1000,
     enabled: !!user,
   })

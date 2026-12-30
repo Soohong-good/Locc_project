@@ -1,8 +1,8 @@
-import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { recordVisit } from '@/api/visitor'
+import { sendErrorReport } from '@/utils/errorReport'
 import useCanonical from '@/hooks/useCanonical'
 import useAuthStore from '@/stores/authStore'
 import AuthInitializer from '@/components/common/AuthInitializer'
@@ -44,7 +44,6 @@ const StaffPage              = lazy(() => import('@/pages/church/StaffPage'))
 const MissionPage            = lazy(() => import('@/pages/church/MissionPage'))
 const ContactPage            = lazy(() => import('@/pages/church/ContactPage'))
 const WorshipGuidePage       = lazy(() => import('@/pages/church/WorshipGuidePage'))
-const ChurchGalleryPage      = lazy(() => import('@/pages/church/ChurchGalleryPage'))
 
 const NewYearServicePage     = lazy(() => import('@/pages/worship/NewYearServicePage'))
 const SundayMorningPage      = lazy(() => import('@/pages/worship/SundayMorningPage'))
@@ -70,8 +69,8 @@ const PraiseSheetDetailPage  = lazy(() => import('@/pages/praise-sheets/PraiseSh
 const ChoirPage              = lazy(() => import('@/pages/praise/ChoirPage'))
 
 const DepartmentPage         = lazy(() => import('@/pages/departments/DepartmentPage'))
-const GalleryListPage        = lazy(() => import('@/pages/departments/GalleryListPage'))
-const GalleryDetailPage      = lazy(() => import('@/pages/departments/GalleryDetailPage'))
+const GalleryListPage        = lazy(() => import('@/pages/gallery/GalleryListPage'))
+const GalleryDetailPage      = lazy(() => import('@/pages/gallery/GalleryDetailPage'))
 
 const ApplicationListPage    = lazy(() => import('@/pages/applications/ApplicationListPage'))
 const ApplicationFormPage    = lazy(() => import('@/pages/applications/ApplicationFormPage'))
@@ -127,7 +126,8 @@ const AppRoutes = () => {
           <Route path="/church/mission"       element={<MissionPage />} />
           <Route path="/church/contact"       element={<ContactPage />} />
           <Route path="/church/worship-guide" element={<WorshipGuidePage />} />
-          <Route path="/church/gallery"           element={<ChurchGalleryPage />} />
+          {/* 구 교회 갤러리 주소 — 통합 갤러리(/gallery)로 연결 */}
+          <Route path="/church/gallery"           element={<Navigate to="/gallery" replace />} />
           <Route path="/church/gallery/:imageId"  element={<GalleryDetailPage />} />
 
           {/* 예배 페이지 */}
@@ -162,8 +162,12 @@ const AppRoutes = () => {
           <Route path="/bulletin"     element={<PrivateRoute><BulletinListPage /></PrivateRoute>} />
           <Route path="/bulletin/:id" element={<PrivateRoute><BulletinDetailPage /></PrivateRoute>} />
 
-          {/* 부서 — 공개 */}
-          <Route path="/department/gallery"           element={<GalleryListPage />} />
+          {/* 갤러리 (공지 및 자료실) — 공개 */}
+          <Route path="/gallery"           element={<GalleryListPage />} />
+          <Route path="/gallery/:imageId"  element={<GalleryDetailPage />} />
+
+          {/* 부서 — 공개 (구 갤러리 주소는 새 주소로 연결) */}
+          <Route path="/department/gallery"           element={<Navigate to="/gallery" replace />} />
           <Route path="/department/gallery/:imageId"  element={<GalleryDetailPage />} />
           <Route path="/department/:code"             element={<DepartmentPage />} />
 
@@ -218,22 +222,6 @@ const AppRoutes = () => {
       </Routes>
     </Suspense>
   )
-}
-
-// ── 에러 리포트 전송 헬퍼 ────────────────────────────────────────────────
-const reportedErrors = new Set() // 세션 내 중복 방지
-
-const sendErrorReport = (type, message, stack) => {
-  const key = `${type}:${message}`
-  if (reportedErrors.has(key)) return // 같은 에러 중복 전송 방지
-  reportedErrors.add(key)
-
-  fetch('/api/error-report', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({ type, message, stack, url: window.location.href }),
-  }).catch(() => {})
 }
 
 const App = () => {

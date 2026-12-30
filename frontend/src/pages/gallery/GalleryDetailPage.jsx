@@ -6,12 +6,12 @@ import {
 } from '@phosphor-icons/react'
 import { getGalleryDetail, getGalleryGroupImages } from '@/api/gallery'
 import { deleteGalleryImage } from '@/api/departments'
-import { CHURCH_GALLERY_CODE } from '@/constants/departments'
 import useAuthStore from '@/stores/authStore'
 import useNoIndex from '@/hooks/useNoIndex'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import toast from '@/utils/toast'
 import { formatDateDotSpaced as fmtDate } from '@/utils/dateFormat'
+import { showFallbackImage } from '@/utils/imageFallback'
 
 const fmtFileSize = (bytes) => {
   if (!bytes) return '0 KB'
@@ -61,15 +61,10 @@ const GalleryDetailPage = () => {
   const navigate     = useNavigate()
   const queryClient  = useQueryClient()
 
-  const { canWrite: canWriteFn, isAdmin: isAdminFn, getUserId } = useAuthStore()
-  const isAdmin  = isAdminFn()
-  const canWrite = canWriteFn('DEPARTMENT')
-  const userId   = getUserId()
+  const { canModify } = useAuthStore()
 
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting,   setDeleting]   = useState(false)
-
-  // 부서 갤러리(/department/gallery)와 교회 갤러리(/church/gallery)가 이 상세 페이지를 공용으로 쓴다
 
   const { data: image, isLoading, isError } = useQuery({
     queryKey: ['gallery-detail', imageId],
@@ -86,16 +81,12 @@ const GalleryDetailPage = () => {
     enabled:  !!image,
   })
 
-  const listPath = image?.departmentCode === CHURCH_GALLERY_CODE
-    ? '/church/gallery'
-    : '/department/gallery'
-
   const handleDelete = async () => {
     setDeleting(true)
     try {
       await deleteGalleryImage(image.departmentCode, imageId)
       queryClient.invalidateQueries({ queryKey: ['galleries'] })
-      navigate(listPath)
+      navigate('/gallery')
     } catch {
       toast.error('이미지 삭제 중 오류가 발생했습니다.')
       setDeleting(false)
@@ -117,7 +108,7 @@ const GalleryDetailPage = () => {
       <article className="w-full max-w-[840px] mx-auto px-6 py-16 md:py-24">
 
         {/* 관리자 버튼 */}
-        {canWrite && (isAdmin || image.uploaderId === userId) && (
+        {canModify(image.uploaderId) && (
           <div className="flex justify-end gap-5 font-mono text-[10px] text-[#737373] mb-8 tracking-[0.1em] uppercase">
             <button onClick={() => setDeleteOpen(true)} className="flex items-center gap-1 hover:text-red-600 transition-colors">
               <Trash size={14} />
@@ -158,7 +149,7 @@ const GalleryDetailPage = () => {
                   alt={img.title}
                   loading="lazy"
                   className="w-full h-auto"
-                  onError={(e) => { e.target.src = '/images/no-image.png' }}
+                  onError={showFallbackImage}
                 />
               </div>
             ))}
@@ -170,7 +161,7 @@ const GalleryDetailPage = () => {
               alt={image.title}
               loading="lazy"
               className="w-full h-auto"
-              onError={(e) => { e.target.src = '/images/no-image.png' }}
+              onError={showFallbackImage}
             />
           </div>
         )}
@@ -204,7 +195,7 @@ const GalleryDetailPage = () => {
         {/* 목록으로 */}
         <div className="mt-20 flex justify-center pb-8">
           <button
-            onClick={() => navigate(listPath)}
+            onClick={() => navigate('/gallery')}
             className="border border-[#E5E5E5] bg-transparent text-xs font-bold tracking-[0.1em] uppercase py-5 px-16 text-[#171717] hover:bg-[#171717] hover:text-[#FAF9F6] hover:border-[#171717] transition-all duration-300 flex items-center gap-3"
           >
             <List size={18} />

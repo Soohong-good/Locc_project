@@ -2,12 +2,6 @@ import client from './client'
 
 // ── 공통 ──────────────────────────────────────────────────────────────────────
 
-/** 활성 카테고리 목록 (신청 폼 드롭다운용) */
-export const getApplicationCategories = async () => {
-  const { data } = await client.get('/api/facility-applications/categories')
-  return data.data
-}
-
 // ── 일반 사용자 ───────────────────────────────────────────────────────────────
 
 /** 신청 생성 */

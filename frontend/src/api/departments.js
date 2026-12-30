@@ -12,10 +12,6 @@ export const getDepartment = (code) =>
 export const getDepartmentBoards = (code) =>
   client.get(`/api/department/${code}/board`).then((r) => r.data.data)
 
-/** 게시판 글 상세 */
-export const getDepartmentBoard = (code, boardId) =>
-  client.get(`/api/department/${code}/board/${boardId}`).then((r) => r.data.data)
-
 /** 게시판 글 작성 (ADMIN) */
 export const createDepartmentBoard = (code, data) =>
   client.post(`/api/department/${code}/board`, data).then((r) => r.data.data)
@@ -36,22 +32,10 @@ export const getGalleryImageList = (code, page = 0) =>
     .get(`/api/departments/${code}/gallery`, { params: { page } })
     .then((r) => r.data.data)
 
-/** 갤러리 이미지 상세 (조회수 증가 포함) */
-export const getGalleryImageDetail = (code, imageId) =>
-  client
-    .get(`/api/departments/${code}/gallery/${imageId}`)
-    .then((r) => r.data.data)
-
 /** 같은 제목 이미지 그룹 조회 */
 export const getGalleryImagesByTitle = (code, title) =>
   client
     .get(`/api/departments/${code}/gallery/titles/${encodeURIComponent(title)}/images`)
-    .then((r) => r.data.data)
-
-/** 갤러리 그룹 목록 (페이지네이션) */
-export const getGalleryGroups = (code, { page = 0, size = 12 } = {}) =>
-  client
-    .get(`/api/departments/${code}/gallery/groups`, { params: { page, size } })
     .then((r) => r.data.data)
 
 /** 갤러리 이미지 업로드 (ADMIN, FormData) */
@@ -86,9 +70,4 @@ export const addImagesToGalleryGroup = (code, formData) =>
 /** 전체 최신 갤러리 목록 (대시보드 탭용) */
 export const getRecentGallery = ({ page = 0, size = 10 } = {}) =>
   client.get('/api/admin/dashboard/recent-gallery', { params: { page, size } })
-    .then((r) => r.data.data)
-
-/** 전체 부서 최신 갤러리 이미지 (비로그인 허용, 홈페이지용) */
-export const getPublicRecentGallery = ({ page = 0, size = 12 } = {}) =>
-  client.get('/api/galleries/recent', { params: { page, size } })
     .then((r) => r.data.data)

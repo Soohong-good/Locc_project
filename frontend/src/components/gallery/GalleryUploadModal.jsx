@@ -5,7 +5,7 @@ import Button from '@/components/ui/Button'
 
 /**
  * 갤러리 이미지 업로드 모달
- * 부서 갤러리(GalleryListPage)와 교회 갤러리(ChurchGalleryPage)가 공용으로 사용한다.
+ * 통합 갤러리(GalleryListPage)에서 사용한다 (교회·부서 공용).
  * deptCode에 부서 코드 또는 교회 갤러리 코드('church')를 넘긴다.
  */
 const GalleryUploadModal = ({ deptCode, onClose, onSaved }) => {

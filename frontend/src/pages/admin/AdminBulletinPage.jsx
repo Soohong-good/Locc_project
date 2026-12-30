@@ -11,12 +11,9 @@ import {
   NotePencil, Trash, CaretLeft, CaretRight,
   Image as ImageIcon, X, Warning, Paperclip,
 } from '@phosphor-icons/react'
+import { formatDateDot } from '@/utils/dateFormat'
 
-const fmt = (val) => {
-  if (!val) return '-'
-  const d = new Date(val)
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
-}
+const fmt = (val) => formatDateDot(val) || '-'
 
 const isThisMonth = (val) => {
   if (!val) return false

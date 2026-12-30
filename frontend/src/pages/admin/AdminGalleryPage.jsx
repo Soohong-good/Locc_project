@@ -7,22 +7,13 @@ import {
   Images, Bell, Question, Trash, Eye,
   CaretLeft, CaretRight, Image as ImageIcon,
 } from '@phosphor-icons/react'
+import { formatDateDash } from '@/utils/dateFormat'
+import { DEPARTMENTS, CHURCH_GALLERY_CODE } from '@/constants/departments'
 
-const DEPT_TABS = [
-  { code: 'nursery',      label: '태영아부' },
-  { code: 'preschool',    label: '유아유치부' },
-  { code: 'children',     label: '초등부' },
-  { code: 'youth',        label: '중고등부' },
-  { code: 'young-adults', label: '청년부' },
-  { code: 'newcomers',    label: '새가족부' },
-  { code: 'multiethnic',  label: '다민족부' },
-]
+// 교회 갤러리 + 사역 부서 (공용 상수 사용 — 부서 추가·이름 변경 시 자동 반영)
+const DEPT_TABS = [{ code: CHURCH_GALLERY_CODE, label: '교회' }, ...DEPARTMENTS]
 
-const fmtDate = (val) => {
-  if (!val) return '-'
-  const d = new Date(val)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+const fmtDate = (val) => formatDateDash(val) || '-'
 
 /* ── 썸네일 ── */
 function GalleryThumb({ filename }) {
@@ -95,12 +86,12 @@ function GalleryTabContent({ deptCode }) {
               : items.map((item) => (
                 <tr key={item.id} className="hover:bg-[#eff4ff]/50 transition-colors">
                   <td className="px-6 py-2">
-                    <Link to={`/department/gallery/${item.id}`}>
+                    <Link to={`/gallery/${item.id}`}>
                       <GalleryThumb filename={item.thumbnailFilename ?? item.storedFilename} />
                     </Link>
                   </td>
                   <td className="px-6 py-3">
-                    <Link to={`/department/gallery/${item.id}`}
+                    <Link to={`/gallery/${item.id}`}
                       className="text-[14px] font-medium text-[#0b1c30] hover:text-[#091426] hover:underline block max-w-[240px] truncate">
                       {item.title ?? '(제목 없음)'}
                     </Link>
@@ -120,7 +111,7 @@ function GalleryTabContent({ deptCode }) {
                   </td>
                   <td className="px-6 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      <Link to={`/department/gallery/${item.id}`}
+                      <Link to={`/gallery/${item.id}`}
                         className="p-2 text-[#45474c] hover:text-[#091426] hover:bg-[#eff4ff] rounded-lg transition-all inline-flex">
                         <Eye size={18} />
                       </Link>
@@ -147,18 +138,18 @@ function GalleryTabContent({ deptCode }) {
           ? <div className="px-6 py-16 text-center text-[14px] text-[#45474c]">등록된 갤러리가 없습니다.</div>
           : items.map((item) => (
             <div key={item.id} className="px-4 py-3 flex items-center gap-3">
-              <Link to={`/department/gallery/${item.id}`}>
+              <Link to={`/gallery/${item.id}`}>
                 <GalleryThumb filename={item.thumbnailFilename ?? item.storedFilename} />
               </Link>
               <div className="min-w-0 flex-1">
-                <Link to={`/department/gallery/${item.id}`}
+                <Link to={`/gallery/${item.id}`}
                   className="text-[14px] font-medium text-[#0b1c30] hover:underline block truncate">
                   {item.title ?? '(제목 없음)'}
                 </Link>
                 <p className="text-[12px] text-[#45474c] truncate">{item.imageCount ?? 1}장 · {item.uploaderName ?? '-'} · {fmtDate(item.createdAt)}</p>
               </div>
               <div className="flex gap-1 shrink-0">
-                <Link to={`/department/gallery/${item.id}`}
+                <Link to={`/gallery/${item.id}`}
                   className="p-2 text-[#45474c] hover:text-[#091426] hover:bg-[#eff4ff] rounded-lg transition-all inline-flex">
                   <Eye size={18} />
                 </Link>
@@ -203,7 +194,7 @@ function GalleryTabContent({ deptCode }) {
 /* ── 메인 ── */
 export default function AdminGalleryPage() {
   const { user } = useAuthStore()
-  const [activeTab, setActiveTab] = useState('nursery')
+  const [activeTab, setActiveTab] = useState(CHURCH_GALLERY_CODE)
 
   return (
     <div className="flex flex-col h-full overflow-hidden">

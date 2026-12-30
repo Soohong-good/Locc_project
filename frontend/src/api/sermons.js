@@ -4,12 +4,6 @@ import client from './client'
  * 설교 API
  */
 
-// 목록 조회 (SearchCondition 기반)
-export const getSermons = async ({ page = 0, size = 10, keyword, category, preacher } = {}) => {
-  const { data } = await client.get('/api/sermons', { params: { page, size, keyword, category, preacher } })
-  return data.data
-}
-
 // 상세 조회
 export const getSermon = async (id) => {
   const { data } = await client.get(`/api/sermons/${id}`)
@@ -22,30 +16,10 @@ export const increaseSermonViews = async (id) => {
   return data
 }
 
-// 최신 설교 조회
-export const getLatestSermons = async (limit = 5) => {
-  const { data } = await client.get('/api/sermons/latest', { params: { limit } })
-  return data.data
-}
-
 // 카테고리별 최신 설교 단건 조회 (쿼리파라미터 사용 - Cloudflare 한국어 경로 문제 회피)
 export const getLatestSermonByCategory = async (category) => {
   const { data } = await client.get('/api/sermons', { params: { category, size: 1, page: 0 } })
   return data.data?.content?.[0] ?? null
-}
-
-// 주일 2부 최신 설교 단건
-export const getLatestSundayMorning2 = async () => {
-  const { data } = await client.get('/api/sermons/sunday-morning/2', { params: { page: 0, size: 1 } })
-  return data.data
-}
-
-// 카테고리별 목록
-export const getSermonsByCategory = async ({ category, page = 0, size = 10, keyword, preacher } = {}) => {
-  const { data } = await client.get(`/api/sermons/category/${encodeURIComponent(category)}`, {
-    params: { page, size, keyword, preacher },
-  })
-  return data.data
 }
 
 // 주일오전 날짜 기반 그룹 목록 (탭 없는 단일 리스트, keyword=제목 검색)
@@ -130,14 +104,3 @@ export const syncYouTubeAll = async () => {
   return data.data
 }
 
-// YouTube 재생목록별 동기화 (관리자)
-export const syncYouTubeByKey = async (playlistKey) => {
-  const { data } = await client.post(`/api/admin/sermons/sync/${playlistKey}`)
-  return data.data
-}
-
-// 송구영신예배 최신 정보
-export const getNewYearVideo = async () => {
-  const { data } = await client.get('/api/newyear')
-  return data.data
-}

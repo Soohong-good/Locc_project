@@ -8,6 +8,9 @@ WORKDIR /app
 COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
 
+# 의존성만 먼저 내려받아 레이어 캐시 — build.gradle이 그대로면 소스만 바뀌어도 재다운로드하지 않음
+RUN gradle dependencies --no-daemon > /dev/null 2>&1 || true
+
 # 소스 코드 복사
 COPY src ./src
 

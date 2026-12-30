@@ -11,16 +11,10 @@ import useAuthStore from '@/stores/authStore'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import toast from '@/utils/toast'
 import { isHtmlContent } from '@/utils/richText'
+import { formatDateDotSpaced } from '@/utils/dateFormat'
 
 /* ── 날짜 포맷: 원본 yyyy. MM. dd ───────────────────────────────── */
-const formatDate = (dt) => {
-  if (!dt) return ''
-  const d = new Date(dt)
-  const y  = d.getFullYear()
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${y}. ${mm}. ${dd}`
-}
+const formatDate = formatDateDotSpaced
 
 /* ── 삭제 확인 모달 ───────────────────────────────────────────────── */
 const DeleteModal = ({ title, onClose, onConfirm, deleting }) => (

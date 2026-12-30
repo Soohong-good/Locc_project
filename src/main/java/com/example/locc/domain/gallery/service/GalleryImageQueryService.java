@@ -1,7 +1,6 @@
 package com.example.locc.domain.gallery.service;
 
 import com.example.locc.config.CacheConfig;
-import com.example.locc.domain.department.entity.Department;
 import com.example.locc.domain.gallery.dto.response.GalleryGroupDto;
 import com.example.locc.domain.gallery.dto.response.GalleryGroupResponse;
 import com.example.locc.domain.gallery.dto.response.GalleryImageDetailResponse;
@@ -66,7 +65,7 @@ public class GalleryImageQueryService {
      */
     public Page<GalleryImageResponse> getImageListForBoardAll(String departmentCode, int page) {
         PageRequest pageRequest = PageRequest.of(page, 12);
-        Page<GalleryImage> imagePage = galleryImageRepository.findForBoard(departmentCode, Department.CHURCH_CODE, pageRequest);
+        Page<GalleryImage> imagePage = galleryImageRepository.findForBoard(departmentCode, pageRequest);
 
         List<String> groupIds = imagePage.getContent().stream()
                 .map(GalleryImage::getGroupId)
@@ -152,15 +151,6 @@ public class GalleryImageQueryService {
     public Page<GalleryDashboardResponse> getLatestGalleryForDashboard(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return galleryImageRepository.findLatestGalleryGroupsAll(pageable)
-                .map(GalleryDashboardResponse::from);
-    }
-
-    /**
-     * 메인 페이지 갤러리 — 최근 업로드 순으로 개별 이미지 반환 (그룹 구분 없음)
-     */
-    public Page<GalleryDashboardResponse> getLatestImagesForMain(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        return galleryImageRepository.findAllByOrderByCreatedAtDesc(pageable)
                 .map(GalleryDashboardResponse::from);
     }
 

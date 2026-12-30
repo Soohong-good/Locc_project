@@ -35,26 +35,22 @@ public interface GalleryImageRepository extends JpaRepository<GalleryImage, Long
     /**
      * 통합 갤러리 이미지 목록 조회 (게시판용 Page)
      * departmentCode가 null이면 전체 부서, 있으면 해당 부서만 필터링
-     * 전체 조회 시 교회 갤러리(excludedCode)는 부서 갤러리가 아니므로 제외 —
-     * departmentCode로 교회 코드를 직접 지정하면 교회 갤러리만 조회된다.
+     * 전체 조회에는 교회 갤러리도 포함된다 (공지 및 자료실 > 갤러리에서 함께 노출)
      * groupId별로 첫 번째 이미지만 표시 (1 업로드 = 1 게시물)
      */
     @EntityGraph(attributePaths = {"department", "uploader"})
     @Query("""
         SELECT gi FROM GalleryImage gi
         WHERE (:departmentCode IS NULL OR gi.department.code = :departmentCode)
-        AND (:departmentCode IS NOT NULL OR gi.department.code <> :excludedCode)
         AND gi.id IN (
             SELECT MIN(gi2.id)
             FROM GalleryImage gi2
             WHERE (:departmentCode IS NULL OR gi2.department.code = :departmentCode)
-            AND (:departmentCode IS NOT NULL OR gi2.department.code <> :excludedCode)
             GROUP BY gi2.groupId
         )
         ORDER BY gi.createdAt DESC
         """)
     Page<GalleryImage> findForBoard(@Param("departmentCode") String departmentCode,
-                                    @Param("excludedCode") String excludedCode,
                                     Pageable pageable);
 
     /**
@@ -120,14 +116,6 @@ public interface GalleryImageRepository extends JpaRepository<GalleryImage, Long
         ORDER BY gi.createdAt DESC
         """)
     Page<GalleryImage> findLatestGalleryGroupsAll(Pageable pageable);
-
-    /**
-     * 전체 부서 최신 이미지 조회 (메인 갤러리용)
-     * 그룹 구분 없이 최근 업로드 순으로 모든 이미지 반환
-     */
-    @EntityGraph(attributePaths = {"department", "uploader"})
-    @Query("SELECT gi FROM GalleryImage gi ORDER BY gi.createdAt DESC")
-    Page<GalleryImage> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
     /**
      * groupId 목록의 이미지 개수를 한 번에 조회 (N+1 방지)

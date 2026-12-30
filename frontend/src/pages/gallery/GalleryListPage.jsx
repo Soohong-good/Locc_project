@@ -7,52 +7,38 @@ import {
 import toast from '@/utils/toast'
 import { getGalleryList } from '@/api/gallery'
 import { deleteGalleryImage } from '@/api/departments'
-import { CHURCH_GALLERY_CODE } from '@/constants/departments'
+import { DEPARTMENTS, CHURCH_GALLERY_CODE } from '@/constants/departments'
 import useAuthStore from '@/stores/authStore'
 import Button from '@/components/ui/Button'
 import GalleryUploadModal from '@/components/gallery/GalleryUploadModal'
 import GalleryEditModal from '@/components/gallery/GalleryEditModal'
 import { getPageRange } from '@/utils/pagination'
 import { formatDateDot as fmtDate } from '@/utils/dateFormat'
+import { showFallbackImage } from '@/utils/imageFallback'
 
-/* ── 히어로 ─────────────────────────────────────────────────── */
-const HeroSection = ({ canWrite, onUpload }) => (
-  <section className="pt-12 pb-16 border-b border-[#E5E5E5]">
-    <div className="max-w-[1600px] mx-auto px-8 md:px-16 lg:px-24 border-x border-[#E5E5E5]">
-      <div className="flex items-center gap-4 mb-6">
-        <span className="w-8 h-px bg-[#171717]" />
-        <span className="text-xs uppercase tracking-[0.2em] font-semibold text-[#737373] font-mono">Church Gallery</span>
-      </div>
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <div>
-          <h1 className="text-5xl font-bold tracking-tight text-[#171717]">갤러리</h1>
-          <p className="text-[#737373] font-light text-sm mt-3">그리스도사랑교회의 예배와 행사 사진</p>
-        </div>
-        {canWrite && (
-          <Button variant="primary" size="sm" onClick={onUpload}>
-            + 이미지 업로드
-          </Button>
-        )}
-      </div>
-    </div>
-  </section>
-)
+// 필터 탭: 교회 갤러리 + 사역 부서
+const GALLERY_TABS = [{ code: CHURCH_GALLERY_CODE, label: '교회' }, ...DEPARTMENTS]
 
-/* ── 메인 ───────────────────────────────────────────────────── */
-const ChurchGalleryPage = () => {
-  const navigate    = useNavigate()
-  const queryClient = useQueryClient()
-  const { isAdminOrOperator } = useAuthStore()
-  // 교회 공식 갤러리이므로 관리자/운영자만 등록·수정·삭제 가능 (백엔드도 동일하게 제한)
-  const canWrite = isAdminOrOperator?.() ?? false
+// ────────────────────────────────────────────────────────────────────────────
+// 메인 페이지
+// ────────────────────────────────────────────────────────────────────────────
+const GalleryListPage = () => {
+  const navigate     = useNavigate()
+  const queryClient  = useQueryClient()
+  const { canWrite: canWriteFn, isAdminOrOperator, canModify } = useAuthStore()
 
-  const [page,       setPage]       = useState(0)
-  const [uploadOpen, setUploadOpen] = useState(false)
-  const [editImage,  setEditImage]  = useState(null)
+  const [selectedCode, setSelectedCode] = useState(null) // null = 전체
+  const [page,         setPage]         = useState(0)
+  const [uploadOpen,   setUploadOpen]   = useState(false)
+  const [editImage,    setEditImage]    = useState(null)
+
+  // 업로드: 교회 탭은 관리자/운영자만, 부서 탭은 부서 작성 권한 보유자 (백엔드도 동일하게 제한)
+  const isChurch  = selectedCode === CHURCH_GALLERY_CODE
+  const canUpload = isChurch ? isAdminOrOperator() : canWriteFn('DEPARTMENT')
 
   const { data, isLoading } = useQuery({
-    queryKey: ['galleries', CHURCH_GALLERY_CODE, page],
-    queryFn:  () => getGalleryList({ departmentCode: CHURCH_GALLERY_CODE, page }),
+    queryKey: ['galleries', selectedCode, page],
+    queryFn:  () => getGalleryList({ departmentCode: selectedCode ?? undefined, page }),
   })
 
   const deleteMutation = useMutation({
@@ -66,6 +52,11 @@ const ChurchGalleryPage = () => {
     deleteMutation.mutate(image)
   }
 
+  const handleSelectTab = (code) => {
+    setSelectedCode(code)
+    setPage(0)
+  }
+
   const goPage = (p) => {
     setPage(p)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -76,10 +67,59 @@ const ChurchGalleryPage = () => {
   const pageInfo    = data?.pageInfo  ?? {}
   const totalPages  = pageInfo.totalPages ?? 0
   const currentPage = pageInfo.page       ?? 0
+  const selectedLabel = selectedCode ? GALLERY_TABS.find((d) => d.code === selectedCode)?.label : null
 
   return (
     <main className="pt-20 bg-[#FAF9F6]">
-      <HeroSection canWrite={canWrite} onUpload={() => setUploadOpen(true)} />
+      {/* ── 헤더 + 부서 필터 탭 ──────────────────────────────────── */}
+      <section className="pt-12 pb-16 border-b border-[#E5E5E5]">
+        <div className="max-w-[1600px] mx-auto px-8 md:px-16 lg:px-24 border-x border-[#E5E5E5]">
+          <div className="flex items-center gap-4 mb-6">
+            <span className="w-8 h-px bg-[#171717]" />
+            <span className="text-xs uppercase tracking-[0.2em] font-semibold text-[#737373] font-mono">Archive &amp; Record</span>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+            <div>
+              <h1 className="text-5xl font-bold tracking-tight text-[#171717]">갤러리</h1>
+              <p className="text-[#737373] font-light text-sm mt-3">
+                {isChurch ? '그리스도사랑교회의 예배와 행사 사진' : selectedLabel ? `${selectedLabel} 활동 사진` : '교회와 부서의 예배·행사·활동 사진'}
+              </p>
+            </div>
+            {canUpload && selectedCode && (
+              <Button variant="primary" size="sm" onClick={() => setUploadOpen(true)}>
+                + 이미지 업로드
+              </Button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-x-8 gap-y-4 border-t border-[#E5E5E5] pt-8">
+            <button
+              onClick={() => handleSelectTab(null)}
+              className={`text-sm pb-2 border-b-2 transition-colors ${
+                selectedCode === null
+                  ? 'font-bold text-[#171717] border-[#171717]'
+                  : 'font-medium text-[#737373] border-transparent hover:text-[#171717]'
+              }`}
+            >
+              전체
+            </button>
+            {GALLERY_TABS.map((d) => (
+              <button
+                key={d.code}
+                onClick={() => handleSelectTab(d.code)}
+                className={`text-sm pb-2 border-b-2 transition-colors ${
+                  selectedCode === d.code
+                    ? 'font-bold text-[#171717] border-[#171717]'
+                    : 'font-medium text-[#737373] border-transparent hover:text-[#171717]'
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* ── 매소너리 포토 그리드 ─────────────────────────────────── */}
       <section className="bg-[#FAF9F6] border-b border-[#E5E5E5]">
@@ -114,14 +154,14 @@ const ChurchGalleryPage = () => {
                     <div key={image.id} className="break-inside-avoid p-3">
                       <div
                         className="relative overflow-hidden bg-[#F4F2EA] group cursor-pointer"
-                        onClick={() => navigate(`/church/gallery/${image.id}`)}
+                        onClick={() => navigate(`/gallery/${image.id}`)}
                       >
                         <img
                           src={`/uploads/gallery/${image.thumbnailFilename || image.storedFilename}`}
                           alt={image.title}
                           loading="lazy"
                           className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
-                          onError={(e) => { e.target.src = '/images/no-image.png' }}
+                          onError={showFallbackImage}
                         />
 
                         {/* 모바일: 하단 그라디언트에 제목만 항상 표시 (호버가 없어 하단 정보 오버레이를 못 보므로) */}
@@ -132,7 +172,7 @@ const ChurchGalleryPage = () => {
                         {/* 데스크탑: 호버 시 상세 정보 오버레이 */}
                         <div className="hidden md:flex absolute inset-0 bg-[#171717]/40 opacity-0 group-hover:opacity-100 transition-opacity flex-col justify-end p-6">
                           <span className="text-[10px] font-mono text-[#FAF9F6]/80 uppercase tracking-widest mb-1">
-                            {fmtDate(image.createdAt)}
+                            {image.departmentName} · {fmtDate(image.createdAt)}
                           </span>
                           <h3 className="text-[#FAF9F6] font-bold text-lg break-keep">{image.title}</h3>
                           {/* 조회수는 상단 배지에서 항상 보이므로 여기서는 설명만 표시 */}
@@ -156,7 +196,7 @@ const ChurchGalleryPage = () => {
                         </div>
 
                         {/* 수정/삭제 버튼 — 모바일은 항상 표시, 데스크탑은 호버 시 표시 */}
-                        {canWrite && (
+                        {canModify(image.uploaderId) && (
                           <div className="absolute top-3 right-3 flex gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                             <button
                               onClick={(e) => { e.stopPropagation(); setEditImage(image) }}
@@ -219,15 +259,15 @@ const ChurchGalleryPage = () => {
           {/* 문의 안내 */}
           <div className="mt-16 max-w-xl mx-auto text-center">
             <p className="text-xs text-[#737373] leading-relaxed font-light break-keep">
-              교회 사진이나 영상 자료에 대한 문의는 사무실(<a href="tel:053-962-8948" className="underline hover:text-[#171717]">053-962-8948</a>)로 연락 바랍니다.
+              부서 활동의 사진이나 영상 자료에 대한 문의는 사무실(<a href="tel:053-962-8948" className="underline hover:text-[#171717]">053-962-8948</a>)로 연락 바랍니다.
             </p>
           </div>
         </div>
       </section>
 
-      {uploadOpen && (
+      {uploadOpen && selectedCode && (
         <GalleryUploadModal
-          deptCode={CHURCH_GALLERY_CODE}
+          deptCode={selectedCode}
           onClose={() => setUploadOpen(false)}
           onSaved={() => {
             setUploadOpen(false)
@@ -239,7 +279,7 @@ const ChurchGalleryPage = () => {
       {editImage && (
         <GalleryEditModal
           image={editImage}
-          deptCode={CHURCH_GALLERY_CODE}
+          deptCode={editImage.departmentCode}
           onClose={() => setEditImage(null)}
           onSaved={() => {
             setEditImage(null)
@@ -251,4 +291,4 @@ const ChurchGalleryPage = () => {
   )
 }
 
-export default ChurchGalleryPage
+export default GalleryListPage

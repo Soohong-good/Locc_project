@@ -51,7 +51,7 @@ class SitemapControllerTest {
 
         assertThat(xml).contains("<loc>https://locc.kr/</loc>");
         assertThat(xml).contains("<loc>https://locc.kr/worship/sermon/sunday-morning</loc>");
-        assertThat(xml).contains("<loc>https://locc.kr/department/gallery</loc>");
+        assertThat(xml).contains("<loc>https://locc.kr/gallery</loc>");
         assertThat(xml).contains("<loc>https://locc.kr/department/nursery</loc>");
     }
 

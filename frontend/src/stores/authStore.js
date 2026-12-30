@@ -70,6 +70,14 @@ const useAuthStore = create((set) => ({
     return role === 'ADMIN' || role === 'ROLE_ADMIN' || role === 'OPERATOR' || role === 'ROLE_OPERATOR'
   },
 
+  // 게시물 수정·삭제 가능 여부 — 작성자 본인 또는 관리자/운영자 (백엔드 canModify와 동일 규칙)
+  canModify: (ownerId) => {
+    const state = useAuthStore.getState()
+    if (state.isAdminOrOperator()) return true
+    const userId = state.user?.id
+    return userId != null && ownerId != null && String(ownerId) === String(userId)
+  },
+
   // 특정 영역 작성 권한 보유 여부 (관리자/운영자는 항상 true)
   canWrite: (area) => {
     const state = useAuthStore.getState()

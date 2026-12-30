@@ -6,10 +6,6 @@ import client from './client'
 export const getTrainingList = (page = 0, size = 20) =>
   client.get('/api/trainings', { params: { page, size } }).then((r) => r.data.data)
 
-/** 신청 가능한 훈련 목록 */
-export const getOpenTrainings = () =>
-  client.get('/api/trainings/open').then((r) => r.data.data)
-
 /** 훈련 상세 */
 export const getTrainingDetail = (id) =>
   client.get(`/api/trainings/${id}`).then((r) => r.data.data)
