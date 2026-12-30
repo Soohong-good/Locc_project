@@ -1,5 +1,6 @@
 package com.example.locc.domain.auth.service;
 
+import com.example.locc.exception.InvalidInputException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -39,7 +40,7 @@ public class EmailVerificationService {
         // 재발송 쿨다운 체크
         long checkStart = System.currentTimeMillis();
         if (isResendCooldown(email)) {
-            throw new IllegalStateException("인증 코드는 1분에 한 번만 요청할 수 있습니다.");
+            throw new InvalidInputException("인증 코드는 1분에 한 번만 요청할 수 있습니다.");
         }
         log.info("[이메일 서비스] 쿨다운 체크 완료 ({}ms)", System.currentTimeMillis() - checkStart);
 

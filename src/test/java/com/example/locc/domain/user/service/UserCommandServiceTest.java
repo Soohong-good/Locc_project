@@ -1,5 +1,6 @@
 package com.example.locc.domain.user.service;
 
+import com.example.locc.exception.AccessDeniedException;
 import com.example.locc.config.JwtProperties;
 import com.example.locc.domain.auth.service.AsyncEmailSender;
 import com.example.locc.domain.auth.service.EmailVerificationService;
@@ -82,7 +83,7 @@ class UserCommandServiceTest {
     // ───────────── 운영자 권한 ─────────────
 
     @Test
-    @DisplayName("운영자 부여 - 총관리자 계정이면 IllegalStateException")
+    @DisplayName("운영자 부여 - 총관리자 계정이면 AccessDeniedException")
     void grantOperator_adminBlocked() {
         UUID id = UUID.randomUUID();
         User user = mock(User.class);
@@ -90,7 +91,7 @@ class UserCommandServiceTest {
         given(user.getRole()).willReturn(User.Role.ADMIN);
 
         assertThatThrownBy(() -> userCommandService.grantOperator(id))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
         verify(user, never()).grantOperator();
     }
 
@@ -108,7 +109,7 @@ class UserCommandServiceTest {
     }
 
     @Test
-    @DisplayName("운영자 회수 - 총관리자 계정이면 IllegalStateException")
+    @DisplayName("운영자 회수 - 총관리자 계정이면 AccessDeniedException")
     void revokeOperator_adminBlocked() {
         UUID id = UUID.randomUUID();
         User user = mock(User.class);
@@ -116,14 +117,14 @@ class UserCommandServiceTest {
         given(user.getRole()).willReturn(User.Role.ADMIN);
 
         assertThatThrownBy(() -> userCommandService.revokeOperator(id))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
         verify(user, never()).revokeOperator();
     }
 
     // ───────────── 승인 / 반려 ─────────────
 
     @Test
-    @DisplayName("승인 - 대기 상태가 아니면 IllegalStateException")
+    @DisplayName("승인 - 대기 상태가 아니면 InvalidInputException")
     void approve_notPending() {
         UUID id = UUID.randomUUID();
         User user = mock(User.class);
@@ -131,7 +132,7 @@ class UserCommandServiceTest {
         given(user.getApprovalStatus()).willReturn(User.ApprovalStatus.APPROVED);
 
         assertThatThrownBy(() -> userCommandService.approve(id))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(InvalidInputException.class);
         verify(user, never()).approve();
     }
 
@@ -149,7 +150,7 @@ class UserCommandServiceTest {
     }
 
     @Test
-    @DisplayName("반려 - 대기 상태가 아니면 IllegalStateException")
+    @DisplayName("반려 - 대기 상태가 아니면 InvalidInputException")
     void reject_notPending() {
         UUID id = UUID.randomUUID();
         User user = mock(User.class);
@@ -157,7 +158,7 @@ class UserCommandServiceTest {
         given(user.getApprovalStatus()).willReturn(User.ApprovalStatus.APPROVED);
 
         assertThatThrownBy(() -> userCommandService.reject(id, "사유"))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(InvalidInputException.class);
         verify(user, never()).reject(any());
     }
 

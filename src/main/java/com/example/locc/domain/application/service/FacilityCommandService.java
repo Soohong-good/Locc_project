@@ -9,6 +9,7 @@ import com.example.locc.domain.application.repository.FacilityApplicationReposit
 import com.example.locc.domain.application.repository.FacilityCategoryRepository;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.UserRepository;
+import com.example.locc.exception.InvalidInputException;
 import com.example.locc.exception.NotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +42,7 @@ public class FacilityCommandService {
         FacilityCategory category = categoryRepository.findByName(command.getFormType())
                 .orElseGet(() -> categoryRepository.save(
                         FacilityCategory.create(command.getFormType(), null, 0)));
-        if (!category.getIsActive()) throw new IllegalStateException("비활성화된 카테고리입니다.");
+        if (!category.getIsActive()) throw new InvalidInputException("비활성화된 카테고리입니다.");
         return FacilityApplicationDetailResponse.from(
                 applicationRepository.save(FacilityApplication.create(command, category, user)));
     }
@@ -49,7 +50,7 @@ public class FacilityCommandService {
     public void cancel(Long id, String email) {
         FacilityApplication application = queryService.findEntityById(id);
         User user = findUserByEmail(email);
-        if (!application.canCancel(user)) throw new IllegalStateException("취소할 수 없는 신청입니다.");
+        if (!application.canCancel(user)) throw new InvalidInputException("취소할 수 없는 신청입니다.");
         applicationRepository.delete(application);
     }
 

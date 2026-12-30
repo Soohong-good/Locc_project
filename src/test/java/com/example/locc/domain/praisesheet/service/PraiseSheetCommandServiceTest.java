@@ -1,5 +1,6 @@
 package com.example.locc.domain.praisesheet.service;
 
+import com.example.locc.exception.AccessDeniedException;
 import com.example.locc.domain.praisesheet.dto.command.PraiseSheetCreateCommand;
 import com.example.locc.domain.praisesheet.dto.command.PraiseSheetUpdateCommand;
 import com.example.locc.domain.praisesheet.dto.response.PraiseSheetDetailResponse;
@@ -51,12 +52,12 @@ class PraiseSheetCommandServiceTest {
     }
 
     @Test
-    @DisplayName("찬양악보 생성 - 작성 권한이 없으면 IllegalStateException")
+    @DisplayName("찬양악보 생성 - 작성 권한이 없으면 AccessDeniedException")
     void create_noPermission() {
         PraiseSheetCreateCommand command = createCommand("user@test.com");
 
         assertThatThrownBy(() -> praiseSheetCommandService.create(command))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("권한");
     }
 
@@ -87,7 +88,7 @@ class PraiseSheetCommandServiceTest {
     }
 
     @Test
-    @DisplayName("찬양악보 수정 - 수정 권한이 없으면 IllegalStateException")
+    @DisplayName("찬양악보 수정 - 수정 권한이 없으면 AccessDeniedException")
     void update_noPermission() {
         User author = mock(User.class);
         User other = mock(User.class);
@@ -100,7 +101,7 @@ class PraiseSheetCommandServiceTest {
                 .praiseSheetId(1L).title("새 제목").updatedByEmail("other@test.com").build();
 
         assertThatThrownBy(() -> praiseSheetCommandService.update(command))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -122,7 +123,7 @@ class PraiseSheetCommandServiceTest {
     }
 
     @Test
-    @DisplayName("찬양악보 삭제 - 삭제 권한이 없으면 IllegalStateException")
+    @DisplayName("찬양악보 삭제 - 삭제 권한이 없으면 AccessDeniedException")
     void delete_noPermission() {
         User author = mock(User.class);
         User other = mock(User.class);
@@ -132,7 +133,7 @@ class PraiseSheetCommandServiceTest {
         given(other.isAdmin()).willReturn(false);
 
         assertThatThrownBy(() -> praiseSheetCommandService.delete(1L, "other@test.com"))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -162,7 +163,7 @@ class PraiseSheetCommandServiceTest {
     }
 
     @Test
-    @DisplayName("고정 토글 - 관리자가 아니면 IllegalStateException")
+    @DisplayName("고정 토글 - 관리자가 아니면 AccessDeniedException")
     void togglePin_notAdmin() {
         User user = mock(User.class);
         PraiseSheet ps = mock(PraiseSheet.class);
@@ -171,7 +172,7 @@ class PraiseSheetCommandServiceTest {
         given(user.isAdmin()).willReturn(false);
 
         assertThatThrownBy(() -> praiseSheetCommandService.togglePin(1L, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("관리자");
     }
 
@@ -190,12 +191,12 @@ class PraiseSheetCommandServiceTest {
     }
 
     @Test
-    @DisplayName("본문 이미지 업로드 - 작성 권한이 없으면 IllegalStateException")
+    @DisplayName("본문 이미지 업로드 - 작성 권한이 없으면 AccessDeniedException")
     void uploadContentImage_noPermission() {
         MultipartFile image = mock(MultipartFile.class);
 
         assertThatThrownBy(() -> praiseSheetCommandService.uploadContentImage(image, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("권한");
     }
 }

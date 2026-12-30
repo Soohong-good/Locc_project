@@ -6,6 +6,8 @@ import com.example.locc.domain.user.entity.SocialAccount;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.SocialAccountRepository;
 import com.example.locc.domain.user.repository.UserRepository;
+import com.example.locc.exception.InvalidInputException;
+import com.example.locc.exception.NotFoundException;
 import com.example.locc.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -74,10 +76,10 @@ public class SocialRegistrationService {
         } else {
             // ── 구 플로우 호환: 이미 DB에 임시 계정이 있는 경우 ────────
             if (user.getPhoneNumber() != null) {
-                throw new IllegalStateException("이미 회원가입이 완료된 계정입니다.");
+                throw new InvalidInputException("이미 회원가입이 완료된 계정입니다.");
             }
             if (!user.isOAuthUser()) {
-                throw new IllegalStateException("소셜 로그인 계정이 아닙니다.");
+                throw new InvalidInputException("소셜 로그인 계정이 아닙니다.");
             }
             user.changeUserType(userType);
             user.completeOAuthRegistration(
@@ -105,19 +107,19 @@ public class SocialRegistrationService {
         String providerId    = jwtTokenProvider.getProviderIdFromOAuthTemp(linkToken);
 
         if (providerStr == null || providerId == null) {
-            throw new IllegalStateException("잘못된 연결 토큰입니다.");
+            throw new InvalidInputException("잘못된 연결 토큰입니다.");
         }
         if (!tokenEmail.equalsIgnoreCase(authenticatedEmail)) {
-            throw new IllegalStateException("로그인한 계정과 연결하려는 소셜 계정의 이메일이 일치하지 않습니다.");
+            throw new InvalidInputException("로그인한 계정과 연결하려는 소셜 계정의 이메일이 일치하지 않습니다.");
         }
 
         AuthProvider provider = AuthProvider.valueOf(providerStr);
         if (socialAccountRepository.findByProviderAndProviderId(provider, providerId).isPresent()) {
-            throw new IllegalStateException("이미 연결된 소셜 계정입니다.");
+            throw new InvalidInputException("이미 연결된 소셜 계정입니다.");
         }
 
         User user = userRepository.findByEmail(authenticatedEmail)
-                .orElseThrow(() -> new IllegalStateException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
 
         user.convertToSocialLinked();
         SocialAccount socialAccount = SocialAccount.link(provider, providerId, tokenEmail, user.getName(), user);

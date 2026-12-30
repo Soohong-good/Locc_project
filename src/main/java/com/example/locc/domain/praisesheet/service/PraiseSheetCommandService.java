@@ -12,6 +12,7 @@ import com.example.locc.domain.user.entity.AreaType;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.UserRepository;
 import com.example.locc.domain.user.service.UserPermissionService;
+import com.example.locc.exception.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -37,7 +38,7 @@ public class PraiseSheetCommandService {
 
     public PraiseSheetDetailResponse create(PraiseSheetCreateCommand command) {
         if (!userPermissionService.hasPermission(command.getCreatedByEmail(), AreaType.PRAISE_SHEET)) {
-            throw new IllegalStateException("찬양악보 작성 권한이 없습니다.");
+            throw new AccessDeniedException("찬양악보 작성 권한이 없습니다.");
         }
         User author = findUser(command.getCreatedByEmail());
         PraiseSheet ps = PraiseSheet.create(command.withDefaults(), author);
@@ -49,7 +50,7 @@ public class PraiseSheetCommandService {
     public PraiseSheetDetailResponse update(PraiseSheetUpdateCommand command) {
         PraiseSheet ps = praiseSheetQueryService.findById(command.getPraiseSheetId());
         User user = findUser(command.getUpdatedByEmail());
-        if (!ps.canModify(user)) throw new IllegalStateException("권한이 없습니다.");
+        if (!ps.canModify(user)) throw new AccessDeniedException("권한이 없습니다.");
         ps.update(command);
         List<AttachmentInfo> files = command.getFiles() == null || command.getFiles().isEmpty()
                 ? fileQueryService.getPraiseSheetAttachments(ps.getId())
@@ -60,7 +61,7 @@ public class PraiseSheetCommandService {
     public void delete(Long id, String email) {
         PraiseSheet ps = praiseSheetQueryService.findById(id);
         User user = findUser(email);
-        if (!ps.canModify(user)) throw new IllegalStateException("권한이 없습니다.");
+        if (!ps.canModify(user)) throw new AccessDeniedException("권한이 없습니다.");
         fileCommandService.deletePraiseSheetFiles(id);
         praiseSheetRepository.delete(ps);
     }
@@ -72,13 +73,13 @@ public class PraiseSheetCommandService {
     public void togglePin(Long id, String email) {
         PraiseSheet ps = praiseSheetQueryService.findById(id);
         User user = findUser(email);
-        if (!user.isAdmin()) throw new IllegalStateException("관리자만 고정할 수 있습니다.");
+        if (!user.isAdmin()) throw new AccessDeniedException("관리자만 고정할 수 있습니다.");
         ps.togglePin();
     }
 
     public String uploadContentImage(MultipartFile image, String email) {
         if (!userPermissionService.hasPermission(email, AreaType.PRAISE_SHEET)) {
-            throw new IllegalStateException("찬양악보 작성 권한이 없습니다.");
+            throw new AccessDeniedException("찬양악보 작성 권한이 없습니다.");
         }
         return fileCommandService.uploadPraiseSheetContentImage(image, email);
     }

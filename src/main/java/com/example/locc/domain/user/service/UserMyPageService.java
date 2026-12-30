@@ -4,6 +4,7 @@ import com.example.locc.domain.user.dto.command.UserUpdateCommand;
 import com.example.locc.domain.user.dto.response.UserDetailResponse;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.UserRepository;
+import com.example.locc.exception.InvalidInputException;
 import com.example.locc.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +53,7 @@ public class UserMyPageService {
         // 소셜 전용 계정(password=null)은 비밀번호 변경 불가
         // 일반 계정에 소셜 연결이 추가된 경우는 변경 가능
         if (user.isOAuthUser()) {
-            throw new IllegalStateException("소셜 로그인 전용 계정은 비밀번호를 변경할 수 없습니다. 마이페이지에서 비밀번호를 새로 설정할 수 있습니다.");
+            throw new InvalidInputException("소셜 로그인 전용 계정은 비밀번호를 변경할 수 없습니다. 마이페이지에서 비밀번호를 새로 설정할 수 있습니다.");
         }
 
         // 현재 비밀번호 확인

@@ -1,5 +1,6 @@
 package com.example.locc.domain.user.service;
 
+import com.example.locc.exception.InvalidInputException;
 import com.example.locc.domain.user.dto.command.UserUpdateCommand;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.UserRepository;
@@ -81,14 +82,14 @@ class UserMyPageServiceTest {
     }
 
     @Test
-    @DisplayName("비밀번호 변경 - 소셜 전용 계정이면 IllegalStateException")
+    @DisplayName("비밀번호 변경 - 소셜 전용 계정이면 InvalidInputException")
     void changePassword_oauthUser() {
         User user = mock(User.class);
         given(userRepository.findByEmail("social@test.com")).willReturn(Optional.of(user));
         given(user.isOAuthUser()).willReturn(true);
 
         assertThatThrownBy(() -> userMyPageService.changePassword("social@test.com", "cur", "new"))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(InvalidInputException.class);
 
         verify(user, never()).changePassword(org.mockito.ArgumentMatchers.anyString());
     }

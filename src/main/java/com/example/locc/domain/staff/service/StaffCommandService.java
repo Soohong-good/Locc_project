@@ -8,6 +8,7 @@ import com.example.locc.domain.staff.entity.Staff;
 import com.example.locc.domain.staff.repository.StaffRepository;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.UserRepository;
+import com.example.locc.exception.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -137,7 +138,7 @@ public class StaffCommandService {
      */
     private void validateAdminPermission(User user) {
         if (!user.isAdminOrOperator()) {
-            throw new IllegalStateException("권한이 없습니다.");
+            throw new AccessDeniedException("권한이 없습니다.");
         }
     }
 
@@ -146,7 +147,7 @@ public class StaffCommandService {
      */
     private void validateModifyPermission(Staff staff, User user) {
         if (!staff.canModify(user)) {
-            throw new IllegalStateException("권한이 없습니다.");
+            throw new AccessDeniedException("권한이 없습니다.");
         }
     }
 }

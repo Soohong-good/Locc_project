@@ -7,7 +7,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
@@ -221,6 +227,44 @@ public class RestExceptionHandler {
         log.debug("클라이언트 연결 끊김 (무시): {}", e.getMessage());
         ErrorResponse response = ErrorResponse.of(ErrorCode.INTERNAL_SERVER_ERROR);
         return ResponseEntity.status(ErrorCode.INTERNAL_SERVER_ERROR.getHttpStatus()).body(response);
+    }
+
+    // ───── 잘못된 요청 형식 (400/405/406) ─────
+    // 봇·스캐너 요청이 대부분이므로 500으로 떨어져 에러 알림 메일이 나가지 않도록 여기서 처리한다.
+
+    @ExceptionHandler({
+        MethodArgumentTypeMismatchException.class,
+        MissingServletRequestParameterException.class,
+        HttpMessageNotReadableException.class
+    })
+    public ResponseEntity<ErrorResponse> handleMalformedRequest(Exception e, HttpServletRequest request) {
+        log.debug("Malformed request {} {} - {}", request.getMethod(), request.getRequestURI(), e.getClass().getSimpleName());
+        return ResponseEntity.badRequest().body(ErrorResponse.of(ErrorCode.INVALID_REQUEST));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
+        log.debug("Method not allowed {} {}", request.getMethod(), request.getRequestURI());
+        return ResponseEntity.status(ErrorCode.METHOD_NOT_ALLOWED.getHttpStatus())
+                .body(ErrorResponse.of(ErrorCode.METHOD_NOT_ALLOWED));
+    }
+
+    /** Accept 헤더와 맞는 응답 형식이 없으면 본문을 쓸 수 없으므로 상태 코드만 반환 */
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<Void> handleNotAcceptable(HttpMediaTypeNotAcceptableException e) {
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();
+    }
+
+    /**
+     * Spring Security 인가 거부 — @PreAuthorize 실패(AuthorizationDeniedException 포함) 및
+     * 서비스에서 던진 org.springframework.security.access.AccessDeniedException
+     * 컨트롤러 안에서 발생하면 시큐리티 필터보다 이 어드바이스가 먼저 잡으므로 명시적으로 403 처리
+     */
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleSpringAccessDenied(org.springframework.security.access.AccessDeniedException e) {
+        log.warn("Spring AccessDeniedException: {}", e.getMessage());
+        return ResponseEntity.status(ErrorCode.ACCESS_DENIED.getHttpStatus())
+                .body(ErrorResponse.of(ErrorCode.ACCESS_DENIED));
     }
 
     // ───── 500 서버 오류 ─────

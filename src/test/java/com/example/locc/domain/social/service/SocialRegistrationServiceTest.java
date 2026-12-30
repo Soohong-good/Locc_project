@@ -1,5 +1,7 @@
 package com.example.locc.domain.social.service;
 
+import com.example.locc.exception.NotFoundException;
+import com.example.locc.exception.InvalidInputException;
 import com.example.locc.domain.social.dto.request.SocialAdditionalInfoRequest;
 import com.example.locc.domain.user.entity.AuthProvider;
 import com.example.locc.domain.user.entity.SocialAccount;
@@ -90,7 +92,7 @@ class SocialRegistrationServiceTest {
     }
 
     @Test
-    @DisplayName("추가정보 입력 완료 - 이미 회원가입이 완료된 계정(phoneNumber 있음)이면 IllegalStateException")
+    @DisplayName("추가정보 입력 완료 - 이미 회원가입이 완료된 계정(phoneNumber 있음)이면 InvalidInputException")
     void completeSocialRegistration_alreadyCompleted() {
         given(jwtTokenProvider.getEmailFromOAuthTemp("token")).willReturn("existing@test.com");
         given(jwtTokenProvider.getProviderFromOAuthTemp("token")).willReturn(null);
@@ -100,12 +102,12 @@ class SocialRegistrationServiceTest {
         given(userRepository.findByEmail("existing@test.com")).willReturn(Optional.of(existing));
 
         assertThatThrownBy(() -> socialRegistrationService.completeSocialRegistration("token", baseRequest().build()))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessageContaining("이미 회원가입");
     }
 
     @Test
-    @DisplayName("추가정보 입력 완료 - 소셜 로그인 계정이 아니면 IllegalStateException")
+    @DisplayName("추가정보 입력 완료 - 소셜 로그인 계정이 아니면 InvalidInputException")
     void completeSocialRegistration_notOAuthUser() {
         given(jwtTokenProvider.getEmailFromOAuthTemp("token")).willReturn("existing@test.com");
         given(jwtTokenProvider.getProviderFromOAuthTemp("token")).willReturn(null);
@@ -116,7 +118,7 @@ class SocialRegistrationServiceTest {
         given(userRepository.findByEmail("existing@test.com")).willReturn(Optional.of(existing));
 
         assertThatThrownBy(() -> socialRegistrationService.completeSocialRegistration("token", baseRequest().build()))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessageContaining("소셜 로그인 계정이 아닙니다");
     }
 
@@ -139,30 +141,30 @@ class SocialRegistrationServiceTest {
     }
 
     @Test
-    @DisplayName("소셜 계정 연결 - provider 정보가 없으면 IllegalStateException")
+    @DisplayName("소셜 계정 연결 - provider 정보가 없으면 InvalidInputException")
     void linkSocialAccount_missingProviderInfo() {
         given(jwtTokenProvider.getEmailFromOAuthTemp("link-token")).willReturn("user@test.com");
         given(jwtTokenProvider.getProviderFromOAuthTemp("link-token")).willReturn(null);
 
         assertThatThrownBy(() -> socialRegistrationService.linkSocialAccount("link-token", "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessageContaining("잘못된 연결 토큰");
     }
 
     @Test
-    @DisplayName("소셜 계정 연결 - 토큰 이메일과 로그인한 이메일이 다르면 IllegalStateException")
+    @DisplayName("소셜 계정 연결 - 토큰 이메일과 로그인한 이메일이 다르면 InvalidInputException")
     void linkSocialAccount_emailMismatch() {
         given(jwtTokenProvider.getEmailFromOAuthTemp("link-token")).willReturn("token@test.com");
         given(jwtTokenProvider.getProviderFromOAuthTemp("link-token")).willReturn("KAKAO");
         given(jwtTokenProvider.getProviderIdFromOAuthTemp("link-token")).willReturn("kakao-id-1");
 
         assertThatThrownBy(() -> socialRegistrationService.linkSocialAccount("link-token", "other@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessageContaining("일치하지 않습니다");
     }
 
     @Test
-    @DisplayName("소셜 계정 연결 - 이미 연결된 소셜 계정이면 IllegalStateException")
+    @DisplayName("소셜 계정 연결 - 이미 연결된 소셜 계정이면 InvalidInputException")
     void linkSocialAccount_alreadyLinked() {
         given(jwtTokenProvider.getEmailFromOAuthTemp("link-token")).willReturn("user@test.com");
         given(jwtTokenProvider.getProviderFromOAuthTemp("link-token")).willReturn("KAKAO");
@@ -171,12 +173,12 @@ class SocialRegistrationServiceTest {
                 .willReturn(Optional.of(mock(SocialAccount.class)));
 
         assertThatThrownBy(() -> socialRegistrationService.linkSocialAccount("link-token", "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessageContaining("이미 연결된");
     }
 
     @Test
-    @DisplayName("소셜 계정 연결 - 사용자를 찾을 수 없으면 IllegalStateException")
+    @DisplayName("소셜 계정 연결 - 사용자를 찾을 수 없으면 NotFoundException")
     void linkSocialAccount_userNotFound() {
         given(jwtTokenProvider.getEmailFromOAuthTemp("link-token")).willReturn("user@test.com");
         given(jwtTokenProvider.getProviderFromOAuthTemp("link-token")).willReturn("KAKAO");
@@ -186,7 +188,7 @@ class SocialRegistrationServiceTest {
         given(userRepository.findByEmail("user@test.com")).willReturn(Optional.empty());
 
         assertThatThrownBy(() -> socialRegistrationService.linkSocialAccount("link-token", "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("사용자를 찾을 수 없습니다");
     }
 

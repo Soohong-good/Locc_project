@@ -10,6 +10,7 @@ import com.example.locc.domain.user.entity.RefreshToken;
 import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.RefreshTokenRepository;
 import com.example.locc.domain.user.repository.UserRepository;
+import com.example.locc.exception.AccessDeniedException;
 import com.example.locc.exception.AccountDeletedException;
 import com.example.locc.exception.AccountNotApprovedException;
 import com.example.locc.exception.InvalidInputException;
@@ -212,7 +213,7 @@ public class UserCommandService {
         log.info("Granting operator role: {}", userId);
         User user = userQueryService.findById(userId);
         if (user.getRole() == User.Role.ADMIN) {
-            throw new IllegalStateException("총관리자 계정의 권한은 변경할 수 없습니다.");
+            throw new AccessDeniedException("총관리자 계정의 권한은 변경할 수 없습니다.");
         }
         user.grantOperator();
         log.info("Operator role granted: {}", userId);
@@ -225,7 +226,7 @@ public class UserCommandService {
         log.info("Revoking operator role: {}", userId);
         User user = userQueryService.findById(userId);
         if (user.getRole() == User.Role.ADMIN) {
-            throw new IllegalStateException("총관리자 계정의 권한은 변경할 수 없습니다.");
+            throw new AccessDeniedException("총관리자 계정의 권한은 변경할 수 없습니다.");
         }
         user.revokeOperator();
         log.info("Operator role revoked: {}", userId);
@@ -240,7 +241,7 @@ public class UserCommandService {
         User user = userQueryService.findById(userId);
 
         if (user.getApprovalStatus() != User.ApprovalStatus.PENDING) {
-            throw new IllegalStateException("승인 대기 상태가 아닙니다.");
+            throw new InvalidInputException("승인 대기 상태가 아닙니다.");
         }
 
         user.approve();
@@ -257,7 +258,7 @@ public class UserCommandService {
         User user = userQueryService.findById(userId);
 
         if (user.getApprovalStatus() != User.ApprovalStatus.PENDING) {
-            throw new IllegalStateException("승인 대기 상태가 아닙니다.");
+            throw new InvalidInputException("승인 대기 상태가 아닙니다.");
         }
 
         user.reject(reason);

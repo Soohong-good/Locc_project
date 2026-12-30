@@ -1,5 +1,6 @@
 package com.example.locc.domain.application.service;
 
+import com.example.locc.exception.InvalidInputException;
 import com.example.locc.domain.application.dto.command.FacilityCreateCommand;
 import com.example.locc.domain.application.entity.FacilityApplication;
 import com.example.locc.domain.application.entity.FacilityCategory;
@@ -79,7 +80,7 @@ class FacilityCommandServiceTest {
     }
 
     @Test
-    @DisplayName("신청 생성 - 카테고리가 비활성화 상태면 IllegalStateException")
+    @DisplayName("신청 생성 - 카테고리가 비활성화 상태면 InvalidInputException")
     void create_inactiveCategory() {
         User user = mock(User.class);
         given(userRepository.findByEmail("user@test.com")).willReturn(Optional.of(user));
@@ -88,12 +89,12 @@ class FacilityCommandServiceTest {
         given(categoryRepository.findByName("차량신청")).willReturn(Optional.of(inactive));
 
         assertThatThrownBy(() -> facilityCommandService.create(createCommand()))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(InvalidInputException.class)
                 .hasMessageContaining("비활성화");
     }
 
     @Test
-    @DisplayName("신청 취소 - 취소 불가능한 상태면 IllegalStateException")
+    @DisplayName("신청 취소 - 취소 불가능한 상태면 InvalidInputException")
     void cancel_notCancellable() {
         User user = mock(User.class);
         FacilityApplication application = mock(FacilityApplication.class);
@@ -102,7 +103,7 @@ class FacilityCommandServiceTest {
         given(application.canCancel(user)).willReturn(false);
 
         assertThatThrownBy(() -> facilityCommandService.cancel(1L, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(InvalidInputException.class);
     }
 
     @Test

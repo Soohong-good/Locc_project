@@ -32,6 +32,9 @@ public enum ErrorCode {
     // 404 Not Found
     NOT_FOUND("NOT_FOUND", "요청한 리소스를 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
 
+    // 405 Method Not Allowed
+    METHOD_NOT_ALLOWED("METHOD_NOT_ALLOWED", "지원하지 않는 요청 방식입니다.", HttpStatus.METHOD_NOT_ALLOWED),
+
     // 413 Payload Too Large
     FILE_TOO_LARGE("FILE_TOO_LARGE", "파일 크기가 허용 범위를 초과했습니다.", HttpStatus.PAYLOAD_TOO_LARGE),
 

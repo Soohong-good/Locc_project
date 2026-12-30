@@ -12,7 +12,7 @@ import com.example.locc.domain.user.repository.UserRepository;
 import com.example.locc.domain.user.service.UserPermissionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.AccessDeniedException;
+import com.example.locc.exception.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,7 +44,7 @@ public class BulletinCommandService {
 
         // 작성 권한 검증 (관리자/운영자 또는 BULLETIN 권한 보유자)
         if (!userPermissionService.hasPermission(authorEmail, AreaType.BULLETIN)) {
-            throw new IllegalStateException("주보 작성 권한이 없습니다.");
+            throw new AccessDeniedException("주보 작성 권한이 없습니다.");
         }
 
         User author = userRepository.findByEmail(authorEmail)
@@ -143,7 +143,7 @@ public class BulletinCommandService {
      */
     public String uploadContentImage(MultipartFile image, String email) {
         if (!userPermissionService.hasPermission(email, AreaType.BULLETIN)) {
-            throw new IllegalStateException("주보 작성 권한이 없습니다.");
+            throw new AccessDeniedException("주보 작성 권한이 없습니다.");
         }
         return fileCommandService.uploadBulletinContentImage(image, email);
     }

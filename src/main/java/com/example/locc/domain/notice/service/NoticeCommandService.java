@@ -12,6 +12,7 @@ import com.example.locc.domain.user.repository.UserRepository;
 import com.example.locc.domain.user.service.UserPermissionService;
 import com.example.locc.domain.file.service.FileCommandService;
 import com.example.locc.domain.file.service.FileQueryService;
+import com.example.locc.exception.AccessDeniedException;
 import com.example.locc.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +50,7 @@ public class NoticeCommandService {
 
         // 작성 권한 검증 (관리자/운영자 또는 NOTICE 권한 보유자)
         if (!userPermissionService.hasPermission(command.getCreatedByEmail(), AreaType.NOTICE)) {
-            throw new IllegalStateException("공지사항 작성 권한이 없습니다.");
+            throw new AccessDeniedException("공지사항 작성 권한이 없습니다.");
         }
 
         // 사용자 조회
@@ -111,7 +112,7 @@ public class NoticeCommandService {
      */
     public String uploadContentImage(MultipartFile image, String email) {
         if (!userPermissionService.hasPermission(email, AreaType.NOTICE)) {
-            throw new IllegalStateException("공지사항 작성 권한이 없습니다.");
+            throw new AccessDeniedException("공지사항 작성 권한이 없습니다.");
         }
         return fileCommandService.uploadNoticeContentImage(image, email);
     }
@@ -138,7 +139,7 @@ public class NoticeCommandService {
 
         // 관리자 권한 확인
         if (!user.isAdmin()) {
-            throw new IllegalStateException("관리자만 공지사항을 고정할 수 있습니다.");
+            throw new AccessDeniedException("관리자만 공지사항을 고정할 수 있습니다.");
         }
 
         notice.togglePin();
@@ -196,7 +197,7 @@ public class NoticeCommandService {
      */
     private void validateModifyPermission(Notice notice, User user) {
         if (!notice.canModify(user)) {
-            throw new IllegalStateException("권한이 없습니다.");
+            throw new AccessDeniedException("권한이 없습니다.");
         }
     }
 }

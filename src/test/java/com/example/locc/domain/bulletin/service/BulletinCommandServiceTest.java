@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.access.AccessDeniedException;
+import com.example.locc.exception.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Optional;
@@ -50,10 +50,10 @@ class BulletinCommandServiceTest {
     }
 
     @Test
-    @DisplayName("주보 생성 - 작성 권한이 없으면 IllegalStateException")
+    @DisplayName("주보 생성 - 작성 권한이 없으면 AccessDeniedException")
     void createBulletin_noPermission() {
         assertThatThrownBy(() -> bulletinCommandService.createBulletin(createCommand(), null, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("권한");
     }
 

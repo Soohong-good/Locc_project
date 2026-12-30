@@ -1,6 +1,7 @@
 package com.example.locc.security;
 
 import com.example.locc.config.JwtProperties;
+import com.example.locc.exception.InvalidInputException;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -71,7 +72,7 @@ public class JwtTokenProvider {
         Claims claims = extractAllClaims(token);
         String type = (String) claims.get("type");
         if (!"totp_pending".equals(type)) {
-            throw new IllegalStateException("TOTP 사전 인증 토큰이 아닙니다.");
+            throw new InvalidInputException("TOTP 사전 인증 토큰이 아닙니다.");
         }
         return claims.getSubject();
     }
@@ -172,7 +173,7 @@ public class JwtTokenProvider {
         if (raw.startsWith("Bearer ")) raw = raw.substring(7);
         Claims claims = extractAllClaims(raw);
         if (!"oauth_temp".equals(claims.get("type"))) {
-            throw new IllegalStateException("OAuth2 임시 토큰이 아닙니다.");
+            throw new InvalidInputException("OAuth2 임시 토큰이 아닙니다.");
         }
         return claims;
     }

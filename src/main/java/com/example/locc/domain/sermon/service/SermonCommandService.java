@@ -10,6 +10,7 @@ import com.example.locc.domain.user.entity.User;
 import com.example.locc.domain.user.repository.UserRepository;
 import com.example.locc.domain.file.service.FileCommandService;
 import com.example.locc.domain.file.service.FileQueryService;
+import com.example.locc.exception.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -185,7 +186,7 @@ public class SermonCommandService {
      */
     private void validateModifyPermission(Sermon sermon, User user) {
         if (!sermon.canModify(user)) {
-            throw new IllegalStateException("권한이 없습니다.");
+            throw new AccessDeniedException("권한이 없습니다.");
         }
     }
 }

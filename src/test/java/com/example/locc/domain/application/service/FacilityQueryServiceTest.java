@@ -17,7 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.AccessDeniedException;
+import com.example.locc.exception.AccessDeniedException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

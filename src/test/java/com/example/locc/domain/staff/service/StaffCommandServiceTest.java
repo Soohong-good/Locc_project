@@ -1,5 +1,6 @@
 package com.example.locc.domain.staff.service;
 
+import com.example.locc.exception.AccessDeniedException;
 import com.example.locc.domain.staff.dto.command.StaffCreateCommand;
 import com.example.locc.domain.staff.dto.command.StaffUpdateCommand;
 import com.example.locc.domain.staff.dto.response.StaffResponse;
@@ -58,14 +59,14 @@ class StaffCommandServiceTest {
     }
 
     @Test
-    @DisplayName("생성 - 관리자/운영자가 아니면 IllegalStateException")
+    @DisplayName("생성 - 관리자/운영자가 아니면 AccessDeniedException")
     void create_noPermission() {
         User user = mock(User.class);
         given(userRepository.findByEmail("admin@test.com")).willReturn(Optional.of(user));
         given(user.isAdminOrOperator()).willReturn(false);
 
         assertThatThrownBy(() -> staffCommandService.create(createCommand(false)))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -96,7 +97,7 @@ class StaffCommandServiceTest {
     }
 
     @Test
-    @DisplayName("수정 - 권한이 없으면 IllegalStateException")
+    @DisplayName("수정 - 권한이 없으면 AccessDeniedException")
     void update_noPermission() {
         Staff staff = Staff.create(createCommand(false));
         User user = mock(User.class);
@@ -108,7 +109,7 @@ class StaffCommandServiceTest {
                 .staffId(1L).name("새이름").updatedByEmail("user@test.com").build();
 
         assertThatThrownBy(() -> staffCommandService.update(command))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
@@ -151,7 +152,7 @@ class StaffCommandServiceTest {
     }
 
     @Test
-    @DisplayName("삭제 - 권한이 없으면 IllegalStateException")
+    @DisplayName("삭제 - 권한이 없으면 AccessDeniedException")
     void delete_noPermission() {
         Staff staff = Staff.create(createCommand(false));
         User user = mock(User.class);
@@ -160,7 +161,7 @@ class StaffCommandServiceTest {
         given(user.isAdminOrOperator()).willReturn(false);
 
         assertThatThrownBy(() -> staffCommandService.delete(1L, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test

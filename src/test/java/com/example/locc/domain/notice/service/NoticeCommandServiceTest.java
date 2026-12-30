@@ -1,5 +1,6 @@
 package com.example.locc.domain.notice.service;
 
+import com.example.locc.exception.AccessDeniedException;
 import com.example.locc.domain.file.service.FileCommandService;
 import com.example.locc.domain.file.service.FileQueryService;
 import com.example.locc.domain.notice.dto.command.NoticeCreateCommand;
@@ -43,13 +44,13 @@ class NoticeCommandServiceTest {
     @InjectMocks private NoticeCommandService noticeCommandService;
 
     @Test
-    @DisplayName("공지 생성 - 작성 권한이 없으면 IllegalStateException")
+    @DisplayName("공지 생성 - 작성 권한이 없으면 AccessDeniedException")
     void create_noPermission() {
         // userPermissionService.hasPermission(...)는 stub하지 않으면 기본값 false → 권한 없음
         NoticeCreateCommand command = mock(NoticeCreateCommand.class);
 
         assertThatThrownBy(() -> noticeCommandService.create(command))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("권한");
     }
 
@@ -66,12 +67,12 @@ class NoticeCommandServiceTest {
     }
 
     @Test
-    @DisplayName("본문 이미지 업로드 - 작성 권한이 없으면 IllegalStateException")
+    @DisplayName("본문 이미지 업로드 - 작성 권한이 없으면 AccessDeniedException")
     void uploadContentImage_noPermission() {
         MultipartFile image = mock(MultipartFile.class);
 
         assertThatThrownBy(() -> noticeCommandService.uploadContentImage(image, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("권한");
     }
 
@@ -85,7 +86,7 @@ class NoticeCommandServiceTest {
     }
 
     @Test
-    @DisplayName("고정 토글 - 관리자가 아니면 IllegalStateException")
+    @DisplayName("고정 토글 - 관리자가 아니면 AccessDeniedException")
     void togglePin_notAdmin() {
         Notice notice = mock(Notice.class);
         User user = mock(User.class);
@@ -94,12 +95,12 @@ class NoticeCommandServiceTest {
         given(user.isAdmin()).willReturn(false);
 
         assertThatThrownBy(() -> noticeCommandService.togglePin(1L, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("관리자");
     }
 
     @Test
-    @DisplayName("공지 삭제 - 수정 권한이 없으면 IllegalStateException")
+    @DisplayName("공지 삭제 - 수정 권한이 없으면 AccessDeniedException")
     void delete_noPermission() {
         Notice notice = mock(Notice.class);
         User user = mock(User.class);
@@ -108,7 +109,7 @@ class NoticeCommandServiceTest {
         given(notice.canModify(user)).willReturn(false);
 
         assertThatThrownBy(() -> noticeCommandService.delete(1L, "user@test.com"))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("권한");
     }
 }
